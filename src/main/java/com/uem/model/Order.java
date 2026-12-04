@@ -5,7 +5,7 @@ import java.util.List;
 
 public class Order {
 
-    private final Calculator calculator = new Calculator();
+    private final transient Calculator calculator = new Calculator();
 
     private String id;
     private List<Article> articles;

@@ -114,3 +114,45 @@ Debajo de cada pedido, en USD o GBP, se indica el tipo usado y su origen (`live 
 
 - El icono de la ventana (`src/main/resources/app.png`) y `orders.json` se cargan desde el classpath, para que funcionen dentro del JAR de la release.
 - Ejecución: `java -jar swing-app-<version>.jar` o doble clic sobre el JAR descargado de la release.
+---
+
+## Manual de uso
+
+### Pantalla principal
+
+- **Lista de pedidos (izquierda):** muestra los IDs de todos los pedidos. Al pulsar uno, se ve su detalle a la derecha.
+- **Buscador (arriba):** escribe un ID y pulsa **Search**. No distingue mayúsculas ni espacios (`o001` encuentra `O001`). Si existe, se selecciona en la lista y se muestra; si no, aparece "Order not found.".
+- **Desplegable de moneda:** EUR, USD o GBP. Al cambiarlo, el pedido mostrado se actualiza solo (ver la sección *Tipo de cambio*).
+
+### Crear un pedido
+
+1. Pulsa **New order**.
+2. Escribe el **ID** (tiene que ser único; si ya existe, la app avisa y no deja guardar).
+3. Rellena los artículos: nombre, cantidad (entero mayor que 0), precio unitario y descuento (de 0 a 100). Usa **Add article** y **Remove article** para añadir o quitar filas.
+4. Pulsa **Save**. El pedido se guarda en el fichero JSON y queda seleccionado en la lista.
+
+### Editar un pedido
+
+1. Selecciona el pedido y pulsa **Edit**.
+2. Solo se pueden cambiar la **cantidad** y el **descuento** de cada artículo (el ID, el nombre y el precio están bloqueados).
+3. Pulsa **Save**. Si quieres cambiar algo más, borra el pedido y créalo de nuevo.
+
+### Borrar un pedido
+
+Selecciona el pedido, pulsa **Delete** y confirma. El pedido desaparece de la lista y del fichero JSON. **Edit** y **Delete** solo están activos cuando hay un pedido seleccionado.
+
+### Dónde se guardan los pedidos
+
+El `orders.json` que viene dentro del JAR es de solo lectura, así que la app trabaja con una copia en la carpeta del usuario:
+
+- Windows: `C:\Users\<usuario>\.orders-app\orders.json`
+- Linux / macOS: `~/.orders-app/orders.json`
+
+La primera vez que se ejecuta se crea esa copia a partir del fichero original. Cada vez que se crea, edita o borra un pedido se sobrescribe el fichero completo, y al volver a abrir la app se cargan los pedidos guardados. Para volver a los pedidos originales, cierra la app y borra ese fichero.
+
+### Estructura del código (MVC)
+
+- `model`: `Order`, `Article`, `Calculator`.
+- `view`: `OrderView` (ventana principal) y `OrderFormDialog` (formulario de crear/editar).
+- `controller`: `OrderController` (búsqueda, selección, crear, editar y borrar).
+- `service`: `OrderRepository` (lee y guarda el JSON) y `ExchangeRateService` (tipo de cambio).
